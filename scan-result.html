@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Scan - Vendor Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="data.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        body { background: #f5f5f5; }
+        .app-container { max-width: 430px; margin: 0 auto; background: white; min-height: 100vh; }
+        .header-gradient { background: linear-gradient(135deg, #C62828 0%, #E91E63 100%); }
+        .bottom-nav { box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08); }
+        @media (min-width: 431px) { body { background: #e0e0e0; } }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="app-container">
+            <!-- Header -->
+            <div class="header-gradient px-5 py-4">
+                <div class="flex items-center gap-3">
+                    <a href="scan.html" class="text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </a>
+                    <h1 class="text-white font-bold text-lg">Hasil Scan</h1>
+                </div>
+            </div>
+
+            <div class="px-5 py-6 pb-24">
+                <!-- Status Indicator -->
+                <div class="text-center mb-6">
+                    <div class="w-24 h-24 mx-auto rounded-full flex items-center justify-center mb-4"
+                        :class="result.status === 'valid' ? 'bg-green-500' : 'bg-red-500'">
+                        <svg v-if="result.status === 'valid'" class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <svg v-else class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-gray-900 font-bold text-2xl mb-2">
+                        {{ result.status === 'valid' ? 'Barcode Valid' : 'Barcode Error' }}
+                    </h2>
+                    <p class="text-gray-600 text-sm">
+                        {{ result.status === 'valid' ? 'Barcode berhasil diverifikasi' : 'Barcode tidak cocok dengan database' }}
+                    </p>
+                </div>
+
+                <!-- Barcode Number -->
+                <div class="bg-gray-50 rounded-2xl p-6 mb-4 text-center">
+                    <p class="text-gray-500 text-xs mb-2">KODE BARCODE</p>
+                    <h3 class="text-gray-900 font-bold text-2xl tracking-wider">{{ result.barcode }}</h3>
+                </div>
+
+                <!-- Product Info Card -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 mb-4">
+                    <h4 class="text-gray-900 font-bold text-base mb-4">Informasi Produk</h4>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-500 text-sm">Nama Produk</span>
+                            <span class="text-gray-900 font-semibold text-sm">{{ result.product }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500 text-sm">Batch</span>
+                            <span class="text-gray-900 font-semibold text-sm">{{ result.batch }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500 text-sm">Waktu Scan</span>
+                            <span class="text-gray-900 font-semibold text-sm">{{ result.scannedAt }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500 text-sm">Status</span>
+                            <span class="text-xs font-bold px-3 py-1 rounded-full"
+                                :class="result.status === 'valid' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'">
+                                {{ result.status.toUpperCase() }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Details Card -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 mb-6">
+                    <h4 class="text-gray-900 font-bold text-base mb-4">Detail Status</h4>
+                    <div v-if="result.status === 'valid'" class="space-y-2">
+                        <div class="flex items-center gap-2 text-sm">
+                            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-gray-700">Barcode terdaftar di sistem</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm">
+                            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-gray-700">Batch sesuai dengan database</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm">
+                            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-gray-700">Tidak ada duplikasi</span>
+                        </div>
+                    </div>
+                    <div v-else class="space-y-2">
+                        <div class="flex items-center gap-2 text-sm">
+                            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-gray-700">Barcode tidak cocok dengan batch</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm">
+                            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-gray-700">Perlu verifikasi ulang</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="space-y-3">
+                    <a href="scan.html" class="block w-full py-4 bg-gradient-to-r from-[#C62828] to-[#E91E63] text-white text-center rounded-xl font-semibold">
+                        Scan Lagi
+                    </a>
+                    <a :href="'batch-detail.html?id=' + result.batch" class="block w-full py-4 bg-gray-100 text-gray-700 text-center rounded-xl font-semibold">
+                        Lihat Batch
+                    </a>
+                    <button @click="reportIssue" class="w-full py-4 bg-white border-2 border-gray-200 text-gray-700 rounded-xl font-semibold">
+                        Laporkan Masalah
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav fixed bottom-0 left-0 right-0 bg-white">
+                <div class="max-w-[430px] mx-auto flex items-center justify-around py-3 px-6">
+                    <a href="index.html" class="flex flex-col items-center gap-1">
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        <span class="text-[10px] font-medium text-gray-400">Home</span>
+                    </a>
+                    <a href="scan.html" class="flex flex-col items-center gap-1">
+                        <svg class="w-6 h-6 text-[#C62828]" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm12 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zM3 16a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zm13-1a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1v-4a1 1 0 00-1-1h-4z"></path>
+                        </svg>
+                        <span class="text-[10px] font-semibold text-[#C62828]">Scan</span>
+                    </a>
+                    <a href="tasks.html" class="flex flex-col items-center gap-1">
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                        </svg>
+                        <span class="text-[10px] font-medium text-gray-400">Task</span>
+                    </a>
+                    <a href="profile.html" class="flex flex-col items-center gap-1">
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        <span class="text-[10px] font-medium text-gray-400">Profile</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+        createApp({
+            data() {
+                return {
+                    result: mockData.scanHistory[0]
+                }
+            },
+            mounted() {
+                const params = new URLSearchParams(window.location.search);
+                const id = params.get('id');
+                const barcode = params.get('barcode');
+                
+                if (id) {
+                    const found = mockData.scanHistory.find(s => s.id === id);
+                    if (found) this.result = found;
+                } else if (barcode) {
+                    this.result = {
+                        id: 'NEW',
+                        barcode: barcode,
+                        batch: 'A-102',
+                        status: 'valid',
+                        scannedAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                        product: 'Produk Sample'
+                    };
+                }
+            },
+            methods: {
+                reportIssue() {
+                    alert('Laporan masalah telah dikirim ke admin');
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

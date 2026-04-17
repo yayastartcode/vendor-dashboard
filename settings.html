@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan - Vendor Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="data.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        body { background: #f5f5f5; }
+        .app-container { max-width: 430px; margin: 0 auto; background: white; min-height: 100vh; }
+        .header-gradient { background: linear-gradient(135deg, #C62828 0%, #E91E63 100%); }
+        .bottom-nav { box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08); }
+        @media (min-width: 431px) { body { background: #e0e0e0; } }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="app-container">
+            <div class="header-gradient px-5 py-4">
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="text-white"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></a>
+                    <h1 class="text-white font-bold text-lg">Pengaturan</h1>
+                </div>
+            </div>
+
+            <div class="px-5 py-4 pb-24">
+                <a href="profile.html" class="flex items-center gap-3 bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-4">
+                    <img :src="user.avatar" class="w-14 h-14 rounded-full">
+                    <div class="flex-1">
+                        <h3 class="text-gray-900 font-bold text-base">{{ user.name }}</h3>
+                        <p class="text-gray-500 text-sm">{{ user.email }}</p>
+                    </div>
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </a>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 mb-4">
+                    <h4 class="text-gray-900 font-bold text-base mb-4">Akun</h4>
+                    <div class="space-y-3">
+                        <a href="profile.html" class="flex items-center justify-between py-2">
+                            <span class="text-gray-700 text-sm">Edit Profil</span>
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </a>
+                        <a href="change-password.html" class="flex items-center justify-between py-2">
+                            <span class="text-gray-700 text-sm">Ubah Password</span>
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </a>
+                        <div class="flex items-center justify-between py-2">
+                            <span class="text-gray-700 text-sm">Verifikasi 2 Langkah</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" v-model="settings.twoFactor" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#C62828]"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 mb-4">
+                    <h4 class="text-gray-900 font-bold text-base mb-4">Aplikasi</h4>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between py-2">
+                            <span class="text-gray-700 text-sm">Bahasa</span>
+                            <select v-model="settings.language" class="text-sm text-gray-700 border border-gray-300 rounded-lg px-3 py-1">
+                                <option value="id">Indonesia</option>
+                                <option value="en">English</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between py-2">
+                            <span class="text-gray-700 text-sm">Tema</span>
+                            <select v-model="settings.theme" class="text-sm text-gray-700 border border-gray-300 rounded-lg px-3 py-1">
+                                <option value="light">Light</option>
+                                <option value="dark">Dark</option>
+                                <option value="auto">Auto</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between py-2">
+                            <span class="text-gray-700 text-sm">Notifikasi</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" v-model="settings.notifications" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#C62828]"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between py-2">
+                            <span class="text-gray-700 text-sm">Suara Scan</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" v-model="settings.scanSound" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#C62828]"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 mb-4">
+                    <h4 class="text-gray-900 font-bold text-base mb-4">Sinkronisasi</h4>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between py-2">
+                            <span class="text-gray-700 text-sm">Auto-sync</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" v-model="settings.autoSync" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#C62828]"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between py-2">
+                            <span class="text-gray-700 text-sm">Interval Sync</span>
+                            <select v-model="settings.syncInterval" class="text-sm text-gray-700 border border-gray-300 rounded-lg px-3 py-1">
+                                <option value="5">5 menit</option>
+                                <option value="15">15 menit</option>
+                                <option value="30">30 menit</option>
+                                <option value="60">1 jam</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between py-2">
+                            <span class="text-gray-700 text-sm">WiFi Only</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" v-model="settings.wifiOnly" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#C62828]"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 mb-4">
+                    <h4 class="text-gray-900 font-bold text-base mb-4">Data</h4>
+                    <div class="space-y-3">
+                        <button @click="clearCache" class="flex items-center justify-between py-2 w-full text-left">
+                            <span class="text-gray-700 text-sm">Hapus Cache</span>
+                            <span class="text-gray-400 text-xs">2.4 MB</span>
+                        </button>
+                        <button @click="exportData" class="flex items-center justify-between py-2 w-full text-left">
+                            <span class="text-gray-700 text-sm">Export Data</span>
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 mb-4">
+                    <h4 class="text-gray-900 font-bold text-base mb-4">Tentang</h4>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between py-2">
+                            <span class="text-gray-700 text-sm">Versi Aplikasi</span>
+                            <span class="text-gray-500 text-sm">1.2.0</span>
+                        </div>
+                        <button class="flex items-center justify-between py-2 w-full text-left">
+                            <span class="text-gray-700 text-sm">Kebijakan Privasi</span>
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+                        <button class="flex items-center justify-between py-2 w-full text-left">
+                            <span class="text-gray-700 text-sm">Syarat & Ketentuan</span>
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button @click="logout" class="w-full py-4 bg-red-500 text-white rounded-xl font-semibold">Logout</button>
+            </div>
+
+            <div class="bottom-nav fixed bottom-0 left-0 right-0 bg-white">
+                <div class="max-w-[430px] mx-auto flex items-center justify-around py-3 px-6">
+                    <a href="index.html" class="flex flex-col items-center gap-1"><svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg><span class="text-[10px] font-medium text-gray-400">Home</span></a>
+                    <a href="scan.html" class="flex flex-col items-center gap-1"><svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg><span class="text-[10px] font-medium text-gray-400">Scan</span></a>
+                    <a href="tasks.html" class="flex flex-col items-center gap-1"><svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg><span class="text-[10px] font-medium text-gray-400">Task</span></a>
+                    <a href="profile.html" class="flex flex-col items-center gap-1"><svg class="w-6 h-6 text-[#C62828]" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg><span class="text-[10px] font-semibold text-[#C62828]">Profile</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+        createApp({
+            data() {
+                return {
+                    user: mockData.user,
+                    settings: JSON.parse(localStorage.getItem('settings') || JSON.stringify({
+                        twoFactor: false,
+                        language: 'id',
+                        theme: 'light',
+                        notifications: true,
+                        scanSound: true,
+                        autoSync: true,
+                        syncInterval: '15',
+                        wifiOnly: false
+                    }))
+                }
+            },
+            watch: {
+                settings: {
+                    handler(val) { localStorage.setItem('settings', JSON.stringify(val)); },
+                    deep: true
+                }
+            },
+            methods: {
+                clearCache() { alert('Cache berhasil dihapus'); },
+                exportData() { alert('Data berhasil diexport'); },
+                logout() { if (confirm('Yakin ingin logout?')) { alert('Logout berhasil'); window.location.href = 'index.html'; } }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

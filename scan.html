@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Barcode - Vendor Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="data.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        body { background: #f5f5f5; }
+        .app-container { max-width: 430px; margin: 0 auto; background: white; min-height: 100vh; }
+        .header-gradient { background: linear-gradient(135deg, #C62828 0%, #E91E63 100%); }
+        .bottom-nav { box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08); }
+        .scan-line { animation: scan 2s ease-in-out infinite; }
+        @keyframes scan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(200px); } }
+        @media (min-width: 431px) { body { background: #e0e0e0; } }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="app-container">
+            <!-- Header -->
+            <div class="header-gradient px-5 py-4">
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </a>
+                    <h1 class="text-white font-bold text-lg">Scan Barcode</h1>
+                </div>
+            </div>
+
+            <!-- Camera Viewport -->
+            <div class="px-5 py-6">
+                <div class="bg-gray-900 rounded-2xl overflow-hidden relative" style="height: 300px;">
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="border-2 border-white/50 rounded-lg" style="width: 250px; height: 150px;"></div>
+                    </div>
+                    <div class="scan-line absolute left-0 right-0 h-0.5 bg-orange-500"></div>
+                    <div class="absolute bottom-4 left-0 right-0 text-center">
+                        <p class="text-white text-sm">Arahkan kamera ke barcode</p>
+                    </div>
+                </div>
+
+                <!-- Camera Controls -->
+                <div class="flex items-center justify-center gap-4 mt-4">
+                    <button @click="toggleFlash" class="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </button>
+                    <button @click="showManualInput = true" class="px-6 py-3 bg-orange-500 text-white rounded-full font-semibold text-sm">
+                        Input Manual
+                    </button>
+                    <button class="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Manual Input Modal -->
+                <div v-if="showManualInput" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-5">
+                    <div class="bg-white rounded-2xl p-6 w-full max-w-sm">
+                        <h3 class="text-gray-900 font-bold text-lg mb-4">Input Barcode Manual</h3>
+                        <input v-model="manualBarcode" type="text" placeholder="Masukkan kode barcode"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-xl mb-4 focus:outline-none focus:border-orange-500">
+                        <div class="flex gap-3">
+                            <button @click="showManualInput = false" class="flex-1 px-4 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold">
+                                Batal
+                            </button>
+                            <button @click="scanManual" class="flex-1 px-4 py-3 bg-orange-500 text-white rounded-xl font-semibold">
+                                Scan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Scans -->
+                <div class="mt-6">
+                    <h3 class="text-gray-900 font-bold text-base mb-3">Scan Terakhir</h3>
+                    <div class="space-y-3 pb-24">
+                        <a v-for="scan in scanHistory" :key="scan.id" :href="'scan-result.html?id=' + scan.id"
+                            class="block bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+                                    :class="getStatusColor(scan.status)">
+                                    <svg v-if="scan.status === 'valid'" class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <svg v-else class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-start justify-between mb-1">
+                                        <h4 class="text-gray-900 font-bold text-sm">{{ scan.barcode }}</h4>
+                                        <span class="text-[10px] font-bold px-2 py-1 rounded"
+                                            :class="getStatusBadge(scan.status)">
+                                            {{ scan.status.toUpperCase() }}
+                                        </span>
+                                    </div>
+                                    <p class="text-gray-600 text-xs mb-1">{{ scan.product }}</p>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="text-gray-500">Batch {{ scan.batch }}</span>
+                                        <span class="text-gray-400">{{ scan.scannedAt }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav fixed bottom-0 left-0 right-0 bg-white">
+                <div class="max-w-[430px] mx-auto flex items-center justify-around py-3 px-6">
+                    <a href="index.html" class="flex flex-col items-center gap-1">
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        <span class="text-[10px] font-medium text-gray-400">Home</span>
+                    </a>
+                    <a href="scan.html" class="flex flex-col items-center gap-1">
+                        <svg class="w-6 h-6 text-[#C62828]" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm12 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zM3 16a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zm13-1a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1v-4a1 1 0 00-1-1h-4z"></path>
+                        </svg>
+                        <span class="text-[10px] font-semibold text-[#C62828]">Scan</span>
+                    </a>
+                    <a href="tasks.html" class="flex flex-col items-center gap-1">
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                        </svg>
+                        <span class="text-[10px] font-medium text-gray-400">Task</span>
+                    </a>
+                    <a href="profile.html" class="flex flex-col items-center gap-1">
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        <span class="text-[10px] font-medium text-gray-400">Profile</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+        createApp({
+            data() {
+                return {
+                    scanHistory: mockData.scanHistory,
+                    showManualInput: false,
+                    manualBarcode: '',
+                    flashOn: false
+                }
+            },
+            methods: {
+                getStatusColor(status) {
+                    const colors = {
+                        valid: 'bg-green-500',
+                        mismatch: 'bg-red-500',
+                        duplicate: 'bg-orange-500',
+                        pending: 'bg-gray-500'
+                    };
+                    return colors[status] || 'bg-gray-500';
+                },
+                getStatusBadge(status) {
+                    const badges = {
+                        valid: 'bg-green-50 text-green-600',
+                        mismatch: 'bg-red-50 text-red-600',
+                        duplicate: 'bg-orange-50 text-orange-600',
+                        pending: 'bg-gray-50 text-gray-600'
+                    };
+                    return badges[status] || 'bg-gray-50 text-gray-600';
+                },
+                toggleFlash() {
+                    this.flashOn = !this.flashOn;
+                    alert(this.flashOn ? 'Flash dinyalakan' : 'Flash dimatikan');
+                },
+                scanManual() {
+                    if (this.manualBarcode.trim()) {
+                        window.location.href = 'scan-result.html?barcode=' + this.manualBarcode;
+                    }
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
